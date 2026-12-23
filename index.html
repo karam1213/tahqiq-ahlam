@@ -158,5 +158,153 @@ load();
 setInterval(load,20000);
 </script>
 
-</body>
+<style>
+:root {
+  --bg:#f3f6fa;
+  --card:#ffffff;
+  --ink:#142338;
+  --mut:#657388;
+  --g:#07843f;
+  --o:#ff9800;
+  --line:#dce4ed;
+  color-scheme:light;
+}
+#app {
+  max-width:760px;
+  padding:14px 14px 100px;
+}
+.brand {
+  font-size:30px;
+  font-weight:800;
+  color:#087b3c;
+}
+.banner {
+  border-radius:24px;
+  padding:22px 16px;
+  min-height:190px;
+  margin-bottom:14px;
+  color:white;
+  background:
+    linear-gradient(90deg,rgba(0,70,37,.35),
+    rgba(0,70,37,.95)),
+    url('https://images.unsplash.com/photo-1511895426328-dc8714191300?w=1000&q=85')
+    center/cover;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+.banner h2 {
+  font-size:27px;
+  font-weight:800;
+}
+.service-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
+.service-tile {
+  padding:0;
+  overflow:hidden;
+  text-align:right;
+  border-radius:19px;
+  color:white;
+  border:2px solid white;
+  box-shadow:0 3px 12px #172b421a;
+}
+.service-tile img {
+  width:100%;
+  height:115px;
+  max-height:none;
+  object-fit:cover;
+  display:block;
+  border-radius:0;
+}
+.tile-text {
+  padding:10px;
+  min-height:76px;
+}
+.tile-text b {
+  display:block;
+  font-size:17px;
+}
+.tile-text small {
+  color:white;
+  font-size:12px;
+}
+nav {
+  z-index:20;
+  box-shadow:0 -3px 15px #0000000c;
+}
+nav button {
+  padding:10px 3px;
+  font-size:14px;
+}
+nav button.on {
+  color:#07843f;
+  box-shadow:inset 0 3px #07843f;
+}
+@media(min-width:600px) {
+  .service-grid {
+    grid-template-columns:repeat(3,minmax(0,1fr));
+  }
+}
+</style>
+
+<script>
+document.title='في خدمتك';
+
+const tileImages=[
+ 'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=600&q=80',
+ 'https://images.unsplash.com/photo-1581578731548-c64695cc6952?w=600&q=80',
+ 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=600&q=80',
+ 'https://images.unsplash.com/photo-1558981806-ec527fa84c39?w=600&q=80',
+ 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=600&q=80'
+];
+
+const tileColors=[
+ '#075cb5','#07843f','#ef8100','#6741a4','#087e82'
+];
+
+cats=function(){
+ return `<div class="service-grid">
+ ${CATS.map((c,i)=>`
+ <button class="service-tile"
+ style="background:${tileColors[i]}"
+ onclick="go('cat',{c:${i}})">
+ <img src="${tileImages[i]}" alt="">
+ <div class="tile-text">
+ <b>${c[0]} ${c[1]}</b>
+ <small>اضغط لعرض الخدمات ‹</small>
+ </div>
+ </button>`).join('')}
+ </div>`;
+};
+
+pages.home=()=>`
+ <div class="brand">🏠 في خدمتك</div>
+ <div class="banner">
+ <h2>اطلب اللي محتاجه<br>وإحنا في خدمتك</h2>
+ <div>كل خدمات البيت في مكان واحد</div>
+ </div>
+ <input type="search"
+ placeholder="🔍 بتدور على خدمة إيه؟"
+ aria-label="البحث عن خدمة"
+ oninput="search(this.value)"
+ style="border-radius:30px;padding:13px">
+ <h3>أقسام الخدمات</h3>
+ <div id="res">${cats()}</div>`;
+
+pages.welcome=()=>`
+ <div class="brand">🏠 في خدمتك</div>
+ <div class="banner">
+ <h2>كل خدمات البيت في مكان واحد</h2>
+ <div>القاهرة والجيزة</div>
+ </div>
+ ${btn('تسجيل الدخول أو حساب جديد',
+ "go('login')",'w')}
+ ${btn('تصفح الخدمات',
+ "go('home')",'l w')}`;
+
+draw();
+</script></body>
 </html>
