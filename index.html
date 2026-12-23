@@ -150,7 +150,12 @@ target="_blank" rel="noopener" style="color:inherit">
 pages.adm=()=>`<h2>دخول الإدارة</h2>${field('em','الإيميل','type="email" dir="ltr"')}${field('pw','كلمة السر','type="password" dir="ltr"')}${err}${btn('دخول','adminIn()','w')}`;
 window.adminIn=async()=>{const {error}=await db.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});if(error)return msg('الإيميل أو كلمة السر غلط.');await load();if(!isAdmin)return msg('الحساب ده مش أدمن.');go('admin',{t:0})};
 const adminPage = pages.admin;
-pages.admin = () => isAdmin ? adminPage() : pages.adm();draw();load();setInterval(load,20000);
+pages.admin = () => isAdmin ? adminPage() : pages.adm();if (new URLSearchParams(window.location.search).has('admin')) {
+  V = 'adm';
+}
+draw();
+load();
+setInterval(load,20000);
 </script>
 
 </body>
