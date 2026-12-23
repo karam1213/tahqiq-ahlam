@@ -133,7 +133,20 @@ window.register=async()=>{const name=$('nm').value.trim(),phone=digits($('ph').v
 const oldSend=send;window.send=async id=>{const q=+($('q')||{}).value||1,n=S.orders.length;oldSend(id);if(S.orders.length==n)return;const o=S.orders.shift();delete o.id;draw();
  if(!(await db.auth.getSession()).data.session&&fail((await db.auth.signInAnonymously()).error))return;
  fail((await db.from('orders').insert({d:{...o,iid:id,q}})).error);load()};
-const oldHelp=pages.help;pages.help=()=>oldHelp().replace(/<button class="l w"[^]*<\/button>$/,'')+btn(isAdmin?'لوحة الإدارة':'دخول الإدارة',isAdmin?"go('admin',{t:0})":"go('adm')",'l w');
+pages.help=()=>`
+<h2>الدعم</h2>
+<div class="card">
+<b>شغالين 24 ساعة</b><br>
+<a href="tel:01120656979" style="color:inherit">
+اتصل بينا: 01120656979</a><br>
+<a href="https://wa.me/201120656979"
+target="_blank" rel="noopener" style="color:inherit">
+كلمنا على واتساب</a>
+</div>
+<div class="card">
+<b>إزاي أتابع طلبي؟</b><br>
+من «طلباتي» هتشوف حالته.
+</div>`;
 pages.adm=()=>`<h2>دخول الإدارة</h2>${field('em','الإيميل','type="email" dir="ltr"')}${field('pw','كلمة السر','type="password" dir="ltr"')}${err}${btn('دخول','adminIn()','w')}`;
 window.adminIn=async()=>{const {error}=await db.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});if(error)return msg('الإيميل أو كلمة السر غلط.');await load();if(!isAdmin)return msg('الحساب ده مش أدمن.');go('admin',{t:0})};
 const adminPage = pages.admin;
