@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>تحقيق أحلام</title>
+<meta name="claude:search" content="نموذج تطبيق عربي لخدمات المنزل والتسوق في القاهرة والجيزة باسم تحقيق أحلام. يمكن تصفح الأقسام وإرسال الطلبات ومتابعتها وإدارتها من لوحة تحكم. Arabic RTL home services and shopping app prototype.">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f3f8f5;--card:#fff;--ink:#12281f;--mut:#5d7268;--g:#0b6b47;--o:#f28a1c;--line:#d6e5dd;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0e1a15;--card:#17271f;--ink:#e8f2ed;--mut:#9db3a8;--g:#178a5e;--line:#2a4035}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0e1a15;--card:#17271f;--ink:#e8f2ed;--mut:#9db3a8;--g:#178a5e;--line:#2a4035}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Cairo,Tahoma,sans-serif}
+#app{max-width:460px;margin:auto;padding:16px 16px 100px}
+h1,h2,h3{margin:8px 0;line-height:1.4}small,.m{color:var(--mut)}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:4px 0 10px}
+button{cursor:pointer;border:0;border-radius:12px;padding:10px 16px;background:var(--g);color:#fff;font-weight:600}
+button.o{background:var(--o);color:#1d1204}button.l{background:none;color:var(--ink);border:1px solid var(--line)}button.w{width:100%;margin-top:8px}
+:focus-visible{outline:3px solid var(--o)}
+.hero{background:var(--g);color:#fff;border-radius:0 0 40px 40px;margin:-16px -16px 16px;padding:28px 20px;border-bottom:6px solid var(--o)}
+.hero h1{font-size:2rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.cat{display:flex;gap:14px;align-items:center;width:100%;text-align:right;background:var(--card);color:var(--ink);border:1px solid var(--line);margin-bottom:10px}
+.cat i{font-style:normal;font-size:1.8rem}
+.steps{display:flex;gap:4px;margin:8px 0}.steps span{flex:1;border-top:5px solid var(--line);font-size:.72rem}.steps span.on{border-color:var(--o)}
+nav{position:fixed;bottom:0;padding-bottom:env(safe-area-inset-bottom,0px);left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center}
+nav button{flex:1;max-width:115px;background:none;color:var(--mut)}nav button.on{color:var(--ink);box-shadow:inset 0 3px var(--o)}
+img{max-width:100%;max-height:160px;border-radius:12px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const CATS=[['🛒','المنتجات والتسوق'],['🔧','صيانة المنزل'],['🪑','فك وتركيب الأثاث'],['🏍️','صيانة الموتوسيكلات'],['✨','حققلي طلبي']];
+const items=[['سلة خضار وفاكهة',0,250],['مستلزمات نظافة',0,180],['سباكة',1,150],['كهرباء',1,150],['نقاشة',1,400],['فك وتركيب غرفة نوم',2,900],['تركيب مطبخ',2,700],['تغيير زيت',3,120],['إصلاح فرامل',3,100],['طلب خاص',4,0]].map((a,i)=>({id:i+1,n:a[0],c:a[1],p:a[2]}));
+const STAT=['تم الاستلام','تم التأكيد','الفني في الطريق','اكتمل'];
+let S={items,orders:[],users:[],me:null},V='welcome',A={},img='';
+try{S=JSON.parse(localStorage.tahqiq)||S}catch(e){}
+let save=()=>{try{localStorage.tahqiq=JSON.stringify(S)}catch(e){}};
+S.items.forEach(x=>{if(x.id==1&&x.market===undefined)x.market=true});
+if(!(S.v>=2)){S.items=S.items.filter(x=>![3,4,8,9].includes(x.id)).concat([['سباكة: تغيير خلاط',1,100],['سباكة: تسليك حوض',1,50],['صيانة شاملة للسباكة',1,350],['كهرباء: تركيب نجفة',1,200],['كهرباء: تغيير مفتاح',1,200],['تغيير زيت موتوسيكل',3,100],['تغيير تيل فرامل',3,100],['نص عمرة موتوسيكل',3,500],['عمرة كاملة موتوسيكل',3,800]].map((a,i)=>({id:20+i,n:a[0],c:a[1],p:a[2]})));S.items.forEach(x=>{if(x.id==5)x.p=0});S.v=2}
+if(S.v<3){S.items.forEach(x=>{if(x.id==6){x.p=250;x.n='فك وتركيب غرفة كاملة'}});S.v=3}
+if(S.v<4){S.items.forEach(x=>{if(x.id==7)x.p=400});S.v=4}
+if(S.v<5){S.items.forEach(x=>{if(x.id==21)x.p=100});S.v=5}
+const MK='السعر حسب سوق اليوم';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const price=p=>p?p+' ج.م':'يحدد بعد المعاينة';
+const btn=(t,a,c='')=>`<button class="${c}" onclick="${a}">${t}</button>`;
+const field=(id,l,extra='')=>`<label for="${id}">${l}</label><input id="${id}" ${extra}>`;
+function go(v,a={}){V=v;A=a;img='';draw();scrollTo(0,0)}
+function msg(t){$('err').textContent=t}
+const err='<p id="err" role="alert" style="color:var(--o);font-weight:600"></p>';
+const list=a=>a.map(x=>`<div class="card row"><div><b>${esc(x.n)}</b><br><small>${CATS[x.c][1]}، ${lab(x)}</small></div>${btn('اطلب',`go('form',{id:${x.id}})`,'o')}</div>`).join('')||'<p class="m">مفيش نتايج. جرّب كلمة تانية أو اطلب من قسم «حققلي طلبي».</p>';
+const FEE=100;
+const money=o=>(o.mkt&&!o.total?MK:price(o.total))+(o.fee?' + '+o.fee+' ج.م مشوار'+(o.total?' = '+(o.total+o.fee)+' ج.م':''):'');
+function wa(o,admin){const t=admin?`تحقيق أحلام: طلبك #${o.id} (${o.n})، ${o.day?'الزيارة '+o.day+(o.vt?' الساعة '+o.vt:'')+'، ':''}السعر: ${money(o)}`:`طلب جديد #${o.id}\n${o.n}\n${o.name} - ${o.phone} - ${o.area}\n${o.note}\n${money(o)}\n${o.pay}`;return `<p><a style="color:inherit;font-weight:600" target="_blank" rel="noopener" href="https://wa.me/2${admin?encodeURIComponent(o.phone):'01120656979'}?text=${encodeURIComponent(t)}">${admin?'رد على العميل واتساب':'📲 ابعت الطلب على واتساب للتأكيد'}</a></p>`}
+function locate(){const fail=()=>msg('معرفناش نحدد موقعك. الصق لينك الموقع من خرايط جوجل.');if(!navigator.geolocation)return fail();navigator.geolocation.getCurrentPosition(p=>$('loc').value=`https://maps.google.com/?q=${p.coords.latitude},${p.coords.longitude}`,fail)}
+const cairoDay=t=>new Date(t).toLocaleDateString('en-CA',{timeZone:'Africa/Cairo'});
+function rating(o,admin){if(o.s<3||o.no)return '';if(admin)return o.r?`<p>تقييم العميل: ${'⭐'.repeat(o.r)}<br>${esc(o.com)}</p>`:'';return `<p><b>قيّم الخدمة</b></p><div>${[1,2,3,4,5].map(n=>`<button class="l" style="padding:4px 9px" aria-label="${n} من 5" onclick="setO(${o.id},'r',${n})">${n<=(o.r||0)?'★':'☆'}</button>`).join('')}</div><input aria-label="تعليق" placeholder="تعليقك (اختياري)" value="${esc(o.com)}" onchange="setO(${o.id},'com',this.value)">`}
+function report(){const d=S.orders.filter(o=>o.at&&cairoDay(o.at)==cairoDay(Date.now())),ok=d.filter(o=>!o.no),sum=a=>a.reduce((s,o)=>s+(o.total?o.total+(o.fee||0):0),0),c={};ok.forEach(o=>c[o.n]=(c[o.n]||0)+1);const top=Object.keys(c).sort((a,b)=>c[b]-c[a])[0],r=S.orders.filter(o=>o.r);return [['طلبات النهارده',d.length],['الملغي',d.length-ok.length],['قيمة الطلبات المسعّرة',sum(ok)+' ج.م'],['قيمة المكتمل منها',sum(ok.filter(o=>o.s==3))+' ج.م'],['أكتر خدمة مطلوبة',top||'لسه مفيش'],['متوسط التقييم (كل الطلبات)',r.length?(r.reduce((s,o)=>s+o.r,0)/r.length).toFixed(1)+' من 5':'لسه مفيش']].map(([k,v])=>`<div class="card row"><span>${k}</span><b>${esc(v)}</b></div>`).join('')}
+function order(o,admin){return `<div class="card"><div class="row"><b>${esc(o.n)}</b><small>#${o.id}</small></div>
+<small>${esc(o.name)}، ${esc(o.area)}، ${o.pay}، ${money(o)}${o.ex?' (غير شامل البضاعة)':''}</small><p>${esc(o.note)}</p>${o.day?visit(o):o.s<3&&!o.no?`<p><b>⏱️ ${o.eta?'الوصول المتوقع حوالي الساعة '+new Date(o.eta).toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'})+' (خلال '+o.mins+' دقيقة من تحديده)':'وقت الوصول هيتحدد بعد تأكيد الطلب'}</b></p>`:''}${o.img?`<img src="${esc(o.img)}" alt="صورة الطلب">`:''}
+${appr(o,admin)}${admin&&!o.no?wa(o,admin):''}${rating(o,admin)}${admin?`<small>${esc(o.phone)}</small>${o.day?`<label>ساعة الزيارة<input type="time" value="${o.vt||''}" onchange="setO(${o.id},'vt',this.value)"></label>`:`<input type="number" min="0" aria-label="مدة الوصول بالدقايق" placeholder="مدة الوصول بالدقايق" value="${o.mins||''}" onchange="setEta(${o.id},+this.value)">`}<select aria-label="حالة الطلب" onchange="setO(${o.id},'s',+this.value)">${STAT.map((s,i)=>`<option value="${i}" ${i==o.s?'selected':''}>${s}</option>`).join('')}</select><input type="number" min="0" aria-label="إجمالي السعر" value="${o.total}" onchange="setO(${o.id},'total',+this.value)">`:`<div class="steps">${STAT.map((s,i)=>`<span class="${i<=o.s?'on':''}">${s}</span>`).join('')}</div>`}</div>`}
+const pages={
+welcome:()=>`<div class="hero"><h1>تحقيق أحلام</h1><p>طلبات البيت والصيانة والتسوق في القاهرة والجيزة، من مكان واحد.</p></div>${btn('تسجيل الدخول أو حساب جديد',"go('login')",'o w')}${btn('تصفح من غير تسجيل',"go('home')",'l w')}`,
+login:()=>`<h2>ادخل برقم موبايلك</h2>${field('ph','رقم الموبايل','type="tel" dir="ltr" placeholder="01012345678"')}${err}${btn('ابعت كود التحقق','sendOtp()','w')}${btn('تصفح من غير تسجيل',"go('home')",'l w')}`,
+otp:()=>`<h2>كود التحقق</h2><p class="card">نسخة تجريبية: مفيش رسالة هتوصلك. الكود هو <b>${A.code}</b></p>${field('code','اكتب الكود','inputmode="numeric" dir="ltr"')}${err}${btn('تأكيد','verify()','w')}${btn('غيّر الرقم',"go('login')",'l w')}`,
+reg:()=>`<h2>بياناتك</h2>${field('nm','الاسم')}<label for="ar">المحافظة</label><select id="ar"><option value="">اختار المحافظة</option><option>القاهرة</option><option>الجيزة</option></select>${err}${btn('إنشاء الحساب','register()','w')}`,
+home:()=>`<div class="hero"><h2>${S.me?'أهلاً '+esc(S.me.name):'أهلاً بيك'}</h2><p>محتاج إيه النهارده؟</p></div><input type="search" aria-label="بحث" placeholder="دوّر على منتج أو خدمة" oninput="search(this.value)"><div id="res">${cats()}</div>`,
+cat:()=>`${btn('رجوع',"go('home')",'l')}<h2>${CATS[A.c][1]}</h2>${list(S.items.filter(x=>x.c==A.c))}`,
+form:()=>{const x=S.items.find(i=>i.id==A.id);return `${btn('رجوع',"go('cat',{c:"+x.c+"})",'l')}<h2>${esc(x.n)}</h2><p class="m">${lab(x)}</p>${VIS(x.c)?'<p class="card">'+RULE+'</p>':''}${x.c?'':field('q','الكمية','type="number" min="1" value="1"')}<label for="nt">تفاصيل الطلب</label><textarea id="nt" rows="3"></textarea>${field('ad','العنوان بالتفصيل')}${field('loc','لينك الموقع (اختياري)','dir="ltr"')}${btn('📍 حدد موقعي','locate()','l w')}<p class="card">رسوم المشوار ${FEE} ج.م في أي مكان داخل القاهرة والجيزة، بتتضاف على السعر.</p>${field('im','صورة (اختياري)','type="file" accept="image/*" onchange="pick(this)"')}<div id="pv"></div><label for="py">طريقة الدفع</label><select id="py"><option>الدفع عند الاستلام</option><option>فيزا (تجريبي)</option><option>تقسيط فاليو valU (تجريبي)</option><option>تقسيط كونتكت Contact (تجريبي)</option></select><p class="m">الفيزا والتقسيط لسه مش متفعّلين، ومفيش أي مبلغ هيتخصم. التقسيط بيخضع لموافقة شركة التمويل.</p>${err}${btn('أرسل الطلب',`send(${x.id})`,'o w')}`},
+orders:()=>`<h2>طلباتي</h2>${S.orders.filter(o=>o.phone==S.me.phone).map(o=>order(o)).join('')||'<p class="m">لسه معندكش طلبات. اختار خدمة من الرئيسية.</p>'}`,
+profile:()=>`<h2>حسابي</h2><div class="card"><b>${esc(S.me.name)}</b><br><span dir="ltr">${esc(S.me.phone)}</span><br>${esc(S.me.area)}</div>${btn('تسجيل الخروج',"S.me=null;save();go('welcome')",'l w')}`,
+help:()=>`<h2>الدعم</h2><div class="card"><b>شغالين 24 ساعة</b><br><a href="tel:01120656979" style="color:inherit">اتصل بينا: <span dir="ltr">01120656979</span></a><br><a href="https://wa.me/201120656979" target="_blank" rel="noopener" style="color:inherit">كلمنا على واتساب</a></div><div class="card"><b>إزاي أتابع طلبي؟</b><br>من «طلباتي» هتشوف حالته.</div>${S.me?.phone=='01120656979'?btn('لوحة الإدارة',"go('admin',{t:0})",'l w'):''}`,
+admin:()=>{const t=A.t;return `<h2>لوحة الإدارة</h2><div class="row">${['الطلبات','الخدمات والأسعار','العملاء','التقرير'].map((n,i)=>btn(n,`go('admin',{t:${i}})`,i==t?'':'l')).join('')}</div><br>${t==3?report():t==0?S.orders.map(o=>order(o,1)).join('')||'<p class="m">مفيش طلبات لسه.</p>':t==1?S.items.map(x=>`<div class="card"><b>${esc(x.n)}</b><div class="row"><label>السعر (ج.م)<input type="number" min="0" value="${x.p}" onchange="setP(${x.id},+this.value)"></label><label>المدة (دقيقة)<input type="number" min="0" value="${x.mins||''}" onchange="setM(${x.id},+this.value)"></label></div><label><input type="checkbox" style="width:auto" ${x.market?'checked':''} onchange="setK(${x.id},this.checked)"> السعر تابع للسوق</label><br>${btn('حذف',`del(${x.id})`,'l')}</div>`).join('')+`<h3>خدمة جديدة</h3>${field('sn','الاسم')}<select id="sc" aria-label="القسم">${CATS.map((c,i)=>`<option value="${i}">${c[1]}</option>`).join('')}</select>${field('sp','السعر','type="number" min="0"')}${err}${btn('أضف الخدمة','add()','w')}`:S.users.map(u=>`<div class="card"><b>${esc(u.name)}</b><br>${esc(u.phone)}، ${esc(u.area)}</div>`).join('')||'<p class="m">مفيش عملاء لسه.</p>'}`}
+};
+function cats(){return CATS.map((c,i)=>`<button class="cat" onclick="go('cat',{c:${i}})"><i>${c[0]}</i>${c[1]}</button>`).join('')}
+function search(q){$('res').innerHTML=q.trim()?list(S.items.filter(x=>(x.n+CATS[x.c][1]).includes(q.trim()))):cats()}
+function draw(){
+const nav=['welcome','login','otp','reg'].includes(V)?'':`<nav>${[['home','الرئيسية'],['orders','طلباتي'],['profile','حسابي'],['help','الدعم']].map(([v,n])=>btn(n,`tab('${v}')`,v==V?'on':'')).join('')}</nav>`;
+$('app').innerHTML=pages[V]()+nav}
+function tab(v){go((v=='orders'||v=='profile')&&!S.me?'login':v)}
+const digits=s=>s.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim();
+function sendOtp(){const p=digits($('ph').value);if(!/^01[0125]\d{8}$/.test(p))return msg('اكتب رقم موبايل مصري من 11 رقم.');go('otp',{p,code:String(1000+Math.floor(Math.random()*9000))})}
+function verify(){if(digits($('code').value)!=A.code)return msg('الكود غلط، راجعه وجرب تاني.');const u=S.users.find(u=>u.phone==A.p);if(u){S.me=u;save();go('home')}else go('reg',{p:A.p})}
+function register(){const name=$('nm').value.trim(),area=$('ar').value;if(!name||!area)return msg('اكتب الاسم واختار المحافظة.');S.me={name,area,phone:A.p};S.users.push(S.me);save();go('home')}
+function pick(el){const f=el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,500/Math.max(i.width,i.height));c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);img=c.toDataURL('image/jpeg',.7);$('pv').innerHTML=`<img src="${img}" alt="معاينة">`};i.src=r.result};r.readAsDataURL(f)}
+function send(id){if(!S.me){msg('سجّل برقم موبايلك الأول عشان تبعت الطلب.');$('err').innerHTML+=' '+btn('تسجيل',"go('login')");return}
+const x=S.items.find(i=>i.id==id),note=$('nt').value.trim(),ad=$('ad').value.trim(),q=x.c?1:Math.max(1,+$('q').value||1);
+if(!ad||(x.c==4&&!note))return msg(ad?'اوصف طلبك.':'اكتب العنوان.');
+S.orders.unshift({id:1001+S.orders.length,n:x.n+(q>1?' × '+q:''),total:x.market?0:x.p*q,mkt:!!x.market,ex:x.c==1||x.c==3,ask:!!x.market||!x.p,fee:FEE,at:Date.now(),note:note+' — '+ad+($('loc').value.trim()?' — الموقع: '+$('loc').value.trim():''),img,pay:$('py').value,s:0,day:VIS(x.c)?visitDay():'',mins:VIS(x.c)?0:x.mins||0,eta:!VIS(x.c)&&x.mins?Date.now()+x.mins*60000:0,name:S.me.name,phone:S.me.phone,area:S.me.area});save();go('orders')}
+const VIS=c=>c>=1&&c<=3;
+const lab=x=>x.market?MK:price(x.p)+(x.p&&(x.c==1||x.c==3)?' (غير شامل البضاعة)':'');
+const RULE='اطلب قبل 5 مساءً نزورك في نفس اليوم، وبعد الساعة 5 تكون الزيارة تاني يوم.';
+function visitDay(){const tz='Africa/Cairo',h=+new Intl.DateTimeFormat('en-GB',{hour:'2-digit',hourCycle:'h23',timeZone:tz}).format();return new Date(Date.now()+(h<17?0:864e5)).toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',timeZone:tz})}
+function visit(o){if(o.no||o.s>=3)return '';const t=o.vt?'الساعة '+new Date('2000-01-01T'+o.vt).toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'}):'هنرد عليك بساعة الزيارة';return `<p><b>📅 الزيارة ${o.day}، ${t}</b></p>`}
+function appr(o,admin){if(o.no)return '<p><b>❌ العميل لغى الطلب</b></p>';if(!(o.ask||o.mkt)||!o.total)return '';if(o.ok)return '<p><b>✅ تمت الموافقة على السعر</b></p>';if(admin)return '<p><b>⏳ مستني موافقة العميل — متبدأش التنفيذ</b></p>';return `<p><b>السعر ${money(o)}، موافق؟</b></p><div class="row">${btn('موافق',`setO(${o.id},'ok',true)`)}${btn('إلغاء الطلب',`setO(${o.id},'no',true)`,'l')}</div>`}
+function setO(id,k,v){const r=S.orders.find(o=>o.id==id);if(k=='total'&&r.total!=v)r.ok=false;S.orders.find(o=>o.id==id)[k]=v;save();draw()}
+function setEta(id,m){const o=S.orders.find(o=>o.id==id);o.mins=m>0?m:0;o.eta=m>0?Date.now()+m*60000:0;save();draw()}
+function setM(id,v){S.items.find(x=>x.id==id).mins=Math.max(0,v);save()}
+function setK(id,v){S.items.find(x=>x.id==id).market=v;save()}
+function setP(id,v){S.items.find(x=>x.id==id).p=Math.max(0,v);save()}
+function del(id){S.items=S.items.filter(x=>x.id!=id);save();draw()}
+function add(){const n=$('sn').value.trim();if(!n)return msg('اكتب اسم الخدمة.');S.items.push({id:Date.now(),n,c:+$('sc').value,p:Math.max(0,+$('sp').value)});save();draw()}
+draw();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const db=supabase.createClient('https://ivnmccvilqylagjnqspk.supabase.co','sb_publishable_VAjYcF4GNj-u7BlRAdmV5g_O00Nk6wB');
+let isAdmin=false;S.orders=[];S.users=[];
+const fail=e=>{if(e)alert('حصلت مشكلة: '+e.message);return e};
+const txt=v=>String(v||'').replace(/[<>"'&]/g,'');
+function clean(r){const o={...r.d,id:r.id};for(const k of ['total','fee','mins','eta','s','at'])o[k]=+o[k]||0;o.r=Math.min(5,Math.max(0,o.r|0));for(const k of ['pay','day','vt'])o[k]=txt(o[k]);if(!String(o.img).startsWith('data:image/'))o.img='';return o}
+async function load(){
+ const c=await db.from('catalog').select('d').eq('id',1).single();if(c.data&&c.data.d.length)S.items=c.data.d;
+ const {data:{session}}=await db.auth.getSession();
+ if(session){isAdmin=!!(await db.rpc('is_admin')).data;const r=await db.from('orders').select('*').order('id',{ascending:false});if(r.data)S.orders=r.data.map(clean);
+  S.users=[...new Map(S.orders.map(o=>[o.phone,{name:o.name,phone:o.phone,area:o.area}])).values()];
+  if(isAdmin&&c.data&&!c.data.d.length)await pushCat()}
+ if(!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&!['form','login','adm'].includes(V))draw()}
+async function pushCat(){fail((await db.from('catalog').update({d:S.items}).eq('id',1)).error)}
+for(const n of ['setP','setM','setK','del','add']){const f=window[n];window[n]=(...a)=>{f(...a);pushCat()}}
+async function push(o){const {id,...d}=o;if(fail((await db.from('orders').update({d}).eq('id',id)).error))load()}
+for(const n of ['setO','setEta']){const f=window[n];window[n]=(id,...a)=>{f(id,...a);push(S.orders.find(o=>o.id==id))}}
+pages.login=()=>`<h2>حساب جديد</h2>${field('nm','الاسم')}${field('ph','رقم الموبايل','type="tel" dir="ltr"')}<label for="ar">المحافظة</label><select id="ar"><option>القاهرة</option><option>الجيزة</option></select>${err}${btn('إنشاء الحساب','register()','w')}${btn('تصفح من غير تسجيل',"go('home')",'l w')}`;
+window.register=async()=>{const name=$('nm').value.trim(),phone=digits($('ph').value),area=$('ar').value;
+ if(!name||!/^01[0125]\d{8}$/.test(phone))return msg('اكتب الاسم ورقم موبايل صحيح.');
+ const {data:{session}}=await db.auth.getSession();if(!session&&fail((await db.auth.signInAnonymously()).error))return;
+ S.me={name,phone,area};save();go('home');load()};
+const oldSend=send;window.send=async id=>{const q=+($('q')||{}).value||1,n=S.orders.length;oldSend(id);if(S.orders.length==n)return;const o=S.orders.shift();delete o.id;draw();
+ if(!(await db.auth.getSession()).data.session&&fail((await db.auth.signInAnonymously()).error))return;
+ fail((await db.from('orders').insert({d:{...o,iid:id,q}})).error);load()};
+const oldHelp=pages.help;pages.help=()=>oldHelp().replace(/<button class="l w"[^]*<\/button>$/,'')+btn(isAdmin?'لوحة الإدارة':'دخول الإدارة',isAdmin?"go('admin',{t:0})":"go('adm')",'l w');
+pages.adm=()=>`<h2>دخول الإدارة</h2>${field('em','الإيميل','type="email" dir="ltr"')}${field('pw','كلمة السر','type="password" dir="ltr"')}${err}${btn('دخول','adminIn()','w')}`;
+window.adminIn=async()=>{const {error}=await db.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});if(error)return msg('الإيميل أو كلمة السر غلط.');await load();if(!isAdmin)return msg('الحساب ده مش أدمن.');go('admin',{t:0})};
+draw();load();setInterval(load,20000);
+</script>
+
+</body>
+</html>
