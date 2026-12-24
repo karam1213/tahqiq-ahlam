@@ -175,5 +175,19 @@ pages.legal=()=>`${btn('رجوع',"go('home')",'l')}<h2>سياسة الخصوص�
 const helpL=pages.help;pages.help=()=>helpL()+btn('سياسة الخصوصية والشروط',"go('legal')",'l w');
 const loginL=pages.login;pages.login=()=>loginL()+'<p class="m">بإنشاء الحساب وإرسال الطلبات إنت موافق على سياسة الخصوصية والشروط.</p>'+btn('اقرأ السياسة والشروط',"go('legal')",'l w');
 </script>
+<style>
+.ban{border-radius:20px;overflow:hidden;background:var(--g);color:#fff;margin:8px 0 10px}.ban img{display:block;width:100%;height:170px;max-height:none;object-fit:cover;object-position:top;border-radius:0}.ban div{padding:10px 14px;border-top:5px solid var(--o)}.ban h2{margin:0}
+.chips{display:flex;gap:6px;margin-bottom:12px}.chips span{flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px;text-align:center;font-size:.75rem;font-weight:600}
+.sv{background:var(--card);border-radius:18px;padding:12px;margin-bottom:12px;box-shadow:0 4px 14px #0b6b4722;border:1px solid var(--line)}
+.sv .h{display:flex;gap:10px;align-items:center}.sv i{font-style:normal;font-size:1.7rem;width:54px;height:54px;display:grid;place-items:center;border-radius:16px;background:#f28a1c26}.sv .h div{flex:1}
+.sv .pr{font-size:1.25rem;font-weight:800}.sv .hr{background:none;color:var(--o);font-size:1.5rem;padding:4px}
+</style>
+<script>
+const ICONS=[['خضار','🥬'],['نظافة','🧴'],['خلاط','🚰'],['حوض','🚿'],['سباكة','🔧'],['نجفة','💡'],['مفتاح','🔌'],['نقاشة','🎨'],['مطبخ','🍳'],['غرفة','🛏️'],['زيت','🛢️'],['فرامل','🛑'],['عمرة','⚙️'],['شهادات','📄'],['توقيع','✍️'],['محامي','⚖️']];
+list=a=>a.length?a.map(x=>{const icon=(ICONS.find(k=>x.n.includes(k[0]))||[0,CATS[x.c][0]])[1],known=x.p&&!x.market;
+return `<div class="sv"><div class="h"><i>${icon}</i><div><b>${esc(x.n)}</b><br>${known?`<span class="pr">${x.p} ج.م</span>${x.c==1||x.c==3?' <small>مصنعية</small>':''}`:`<small>${x.market&&x.c==0?MK:'السعر بنأكده معاك قبل التنفيذ'}</small>`}</div><button class="hr" aria-label="المفضلة" onclick="fav(${x.id})">${favs().includes(x.id)?'♥':'♡'}</button></div>${btn('اطلب دلوقتي ←',`go('form',{id:${x.id}})`,'o w')}</div>`}).join(''):'<p class="m">مفيش نتايج. جرّب «حققلي طلبي».</p>';
+const SUB=['اطلب واحنا نجيبلك لحد البيت','فني لحد باب بيتك','فك وتركيب من غير وجع دماغ','موتوسيكلك في إيد أمينة','أي حاجة محتاجها، قولنا','خلّص مشاويرك الحكومية معانا'];
+pages.cat=()=>{const c=A.c;return `${btn('→ رجوع',"go('home')",'l')}<div class="ban">${UI['c'+c]?`<img src="${UI['c'+c]}" alt="">`:''}<div><h2>${CATS[c][1]}</h2>${SUB[c]}</div></div><div class="chips"><span>💵<br>الدفع عند الاستلام</span><span>${VIS(c)?'⚡<br>قبل 5 نزورك النهارده':'🛵<br>القاهرة والجيزة'}</span><span>✅<br>السعر قبل التنفيذ</span></div>${list(S.items.filter(x=>x.c==c))}<p class="m">رسوم المشوار ${FEE} ج.م بتتضاف على السعر.</p>${c!=4?btn('ملقتش اللي محتاجه؟ حققلي طلبي ✨',"go('cat',{c:4})",'w'):''}`};
+</script>
 </body>
 </html>
